@@ -76,6 +76,7 @@ details input,details textarea{width:100%;padding:10px;border-radius:10px;border
     <div class="row"><button class="go" id="nSave">Criar</button><button class="sec" id="nCancel">Cancelar</button></div>
     <p class="err" id="nErr"></p>
   </div>
+  <div class="new" id="mig" style="display:none"></div>
   <div id="lunches"></div>
 </section>
 
@@ -133,8 +134,15 @@ async function route(){if(!pw)return show('vLogin');const h=location.hash.slice(
   show('vHub')}
 addEventListener('hashchange',route);
 
-async function loadList(){$('lunches').innerHTML='<p class="note">Carregando…</p>';try{LIST=await api('GET');
+async function loadList(){$('lunches').innerHTML='<p class="note">Carregando…</p>';try{LIST=await api('GET');if(await migrate())return loadList();
   $('lunches').innerHTML=LIST.map(a=>`<button class="item" data-id="${esc(a.id)}"><div><b>${esc(a.nome)}</b><small>${fmt(a.data)} · ${a.total} ${a.total===1?'convidado':'convidados'}</small></div><span class="pill${a.total&&a.chegaram===a.total?' ok':''}">${a.chegaram} chegaram</span></button>`).join('')||'<p class="note">Nenhum almoço ainda. Toque em “+ Novo almoço”.</p>'}catch(e){$('lunches').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+function oldList(){try{if(localStorage.getItem('am_migrado'))return null;const o=JSON.parse(localStorage.getItem('almoco-magico-v3'));return o&&Array.isArray(o.guests)&&o.guests.length?o:null}catch(e){return null}}
+async function doMigrate(o){const d=new Date();const data=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  await api('POST','',{nome:'Almoço Mágico · Primeira lista',data,guests:o.guests.map(g=>({n:g.n,d:g.d||'',t:g.t||'',a:g.a?1:0})),msg:o.msg||DEF_MSG,link:o.link||''});try{localStorage.setItem('am_migrado','1')}catch(e){}}
+async function migrate(){const o=oldList();if(!o){$('mig').style.display='none';return false}
+  if(!LIST.length){await doMigrate(o);return true}
+  $('mig').style.display='block';$('mig').innerHTML=`<b>Lista anterior encontrada neste aparelho</b><p class="note">${o.guests.length} convidados do check-in antigo. Quer recuperar como um almoço?</p><div class="row"><button class="go" id="migGo">Recuperar lista</button><button class="sec" id="migNo">Ignorar</button></div>`;
+  $('migGo').onclick=async()=>{await doMigrate(o);$('mig').style.display='none';loadList()};$('migNo').onclick=()=>{try{localStorage.setItem('am_migrado','1')}catch(e){}$('mig').style.display='none'};return false}
 $('lunches').onclick=e=>{const b=e.target.closest('.item');if(b)location.hash='almoco-'+b.dataset.id};
 $('newBtn').onclick=()=>{$('newBox').style.display='block';$('nData').valueAsDate=new Date();$('nCopy').checked=LIST.length>0;$('nCopy').parentElement.style.display=LIST.length?'block':'none'};
 $('nCancel').onclick=()=>$('newBox').style.display='none';
