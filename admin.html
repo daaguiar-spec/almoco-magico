@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · Almoço Mágico</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#e8c46a;--gold2:#b8862b;--ink:#f3e5c5;--mut:#c9b48f;--card:#00000059;--line:#e8c46a40;--ok:#7fd69a;--field:#1a0304}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:#140203}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 120% 700px at top,#4a0b0e,#140203 100%) no-repeat #140203;color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:640px;margin:0 auto;padding:8px 16px 40px}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:40px;border:0;cursor:pointer;font-weight:700;padding:0 18px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{padding:30px 16px 18px;text-align:center}
+h1{font-family:Cinzel,serif;font-weight:800;font-size:clamp(28px,8vw,42px);line-height:1.05;margin:0;background:linear-gradient(180deg,#fff3c4,#e8c46a 45%,#a8741f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.star{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+.sub{margin-top:8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}
+.bar{height:8px;background:#ffffff1a;border-radius:8px;max-width:320px;margin:12px auto 0;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8862b,#ffe9a6);width:0;transition:width .3s}
+.go{background:linear-gradient(180deg,#ffe9a6,#e8c46a 50%,#b8862b);color:#3a0a0c}
+.sec{background:transparent;color:var(--gold);border:1px solid var(--gold2)}
+.done{background:transparent;color:var(--ok);border:1.5px solid var(--ok)}
+.danger{background:transparent;color:#ffb4a0;border:1px solid #ffb4a066}
+.err{color:#ffb4a0;font-size:14px;min-height:20px}
+.note{font-size:13px;color:var(--mut)}
+input.f,textarea.f{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:#fff}
+label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px;color:var(--ink);text-decoration:none;min-height:84px}
+.big .ic{font-size:28px}.big b{display:block;font-family:Cinzel,serif;font-size:17px;color:var(--gold)}.big small{color:var(--mut);font-size:13px}
+.big:hover{border-color:var(--gold)}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;color:var(--ink);font-weight:400}
+.item div{flex:1}.item b{display:block;color:#fff}.item small{color:var(--mut)}
+.pill{font-size:12px;font-weight:700;border:1px solid var(--gold2);color:var(--gold);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)}
+.g{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.g div{flex:1}.g b{display:block;color:#fff}.g small{color:var(--mut)}
+.g.in{opacity:.7}
+details{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+summary{cursor:pointer;font-family:Cinzel,serif;font-weight:600;color:var(--gold);min-height:32px;line-height:32px}
+details input,details textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:#fff}
+.back{background:none;color:var(--gold);padding:0;min-height:32px;font-weight:600;margin-bottom:8px;border-radius:0}
+.sync{font-size:12px;color:var(--mut);text-align:center;margin:-4px 0 10px;min-height:18px}
+.new{display:none;background:var(--card);border:1px solid var(--gold2);border-radius:16px;padding:16px;margin-bottom:12px}
+.sparks{position:fixed;inset:0;pointer-events:none;z-index:-1}
+.sparks i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
+</style></head><body>
+<div class="sparks" id="sparks"></div>
+
+<header><div id="hTop"></div><h1><span id="hTitle">Almoço Mágico</span></h1><div class="sub" id="hSub">Painel do administrador</div><div class="bar" id="hBar" hidden><i id="fill"></i></div></header>
+
+<main>
+<section id="vLogin">
+  <p>Digite a senha de administrador.</p>
+  <input class="f" id="pw" type="password" autocomplete="current-password">
+  <div class="row"><button class="go" id="enter" style="width:100%">Entrar</button></div>
+  <p class="err" id="err"></p>
+</section>
+
+<section id="vHub" hidden>
+  <a class="big" href="/#consultor"><span class="ic">🎟️</span><div><b>Gerar convites</b><small>Criar links personalizados e QR Codes</small></div></a>
+  <a class="big" href="#almocos"><span class="ic">📋</span><div><b>Check-in dos almoços</b><small>Listas de convidados e chegadas</small></div></a>
+  <a class="big" href="/#admin"><span class="ic">⚙️</span><div><b>Dados do convite e confirmados</b><small>Edição, data e local do convite</small></div></a>
+</section>
+
+<section id="vList" hidden>
+  <button class="back" onclick="location.hash=''">← Painel</button>
+  <button class="go" id="newBtn" style="width:100%;margin-bottom:12px">+ Novo almoço</button>
+  <div class="new" id="newBox">
+    <label for="nNome" style="margin-top:0">Nome</label><input class="f" id="nNome" value="Almoço Mágico">
+    <label for="nData">Data</label><input class="f" id="nData" type="date">
+    <label><input type="checkbox" id="nCopy" style="width:auto"> Copiar mensagem e link do cardápio do último almoço</label>
+    <div class="row"><button class="go" id="nSave">Criar</button><button class="sec" id="nCancel">Cancelar</button></div>
+    <p class="err" id="nErr"></p>
+  </div>
+  <div id="lunches"></div>
+</section>
+
+<section id="vLunch" hidden>
+  <button class="back" onclick="location.hash='almocos'">← Almoços</button>
+  <div class="sync" id="sync"></div>
+  <input class="f" id="q" type="search" placeholder="Buscar convidado pelo nome…" autocomplete="off" style="margin-bottom:12px">
+  <div id="list"></div>
+  <details><summary>Mensagem e link do cardápio</summary>
+    <label for="msg">Mensagem ({link} vira o link do cardápio; {nome}, se usado, vira o primeiro nome)</label>
+    <textarea id="msg" rows="4"></textarea>
+    <label for="link">Link do cardápio</label><input id="link" type="url">
+  </details>
+  <details><summary>Adicionar convidado</summary>
+    <label for="nn">Nome</label><input id="nn">
+    <label for="nd">Empresa ou função</label><input id="nd">
+    <label for="nt">WhatsApp (com DDD)</label><input id="nt" inputmode="tel" placeholder="85 99999-9999">
+    <div class="row"><button class="go" id="add">Adicionar</button></div>
+  </details>
+  <details><summary>Importar lista</summary>
+    <label for="bl">Um convidado por linha: Nome ; Empresa ; WhatsApp</label>
+    <textarea id="bl" rows="6" placeholder="Maria Silva ; Empresa X ; 85 99999-9999"></textarea>
+    <div class="row"><button class="go" id="imp">Importar</button></div>
+  </details>
+  <details><summary>Configurações do almoço</summary>
+    <label for="eNome">Nome</label><input id="eNome">
+    <label for="eData">Data</label><input id="eData" type="date">
+    <div class="row"><button class="sec" id="reset">Zerar chegadas</button><button class="danger" id="del">Apagar almoço</button></div>
+  </details>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const DEF_MSG='Que bom que você veio! 😊\n\nVou compartilhar o menu para que você possa escolher e realizar o pagamento individualmente, diretamente no restaurante.\n\n{link}';
+const fmt=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return `${dd}/${m}/${y}`};
+const tel=x=>{let t=String(x).replace(/\D/g,'');if(t&&!t.startsWith('55'))t='55'+t;return t};
+let pw='',L=null,LIST=[],tm,poll;
+try{pw=sessionStorage.getItem('am_pass')||''}catch(e){}
+
+async function api(method,q,body){const r=await fetch('/api/almocos'+(q||''),{method,headers:{'Content-Type':'application/json','x-admin-password':pw},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401)logout();throw new Error(j.error||'Erro de conexão')}return j}
+function logout(){try{sessionStorage.removeItem('am_pass')}catch(e){}pw='';show('vLogin')}
+function show(v){['vLogin','vHub','vList','vLunch'].forEach(x=>$(x).hidden=x!==v);clearInterval(poll);
+  if(v!=='vLunch'){$('hTitle').textContent='Almoço Mágico';$('hBar').hidden=true;$('hSub').textContent=v==='vList'?'Check-in dos almoços':'Painel do administrador'}}
+
+async function enter(){$('err').textContent='';pw=$('pw').value||pw;try{await api('GET');try{sessionStorage.setItem('am_pass',pw)}catch(e){}route()}catch(e){$('err').textContent=e.message;show('vLogin')}}
+$('enter').onclick=enter;$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+
+async function route(){if(!pw)return show('vLogin');const h=location.hash.slice(1);
+  if(h==='almocos'){show('vList');return loadList()}
+  if(h.startsWith('almoco-')){show('vLunch');return openLunch(h.slice(7))}
+  show('vHub')}
+addEventListener('hashchange',route);
+
+async function loadList(){$('lunches').innerHTML='<p class="note">Carregando…</p>';try{LIST=await api('GET');
+  $('lunches').innerHTML=LIST.map(a=>`<button class="item" data-id="${esc(a.id)}"><div><b>${esc(a.nome)}</b><small>${fmt(a.data)} · ${a.total} ${a.total===1?'convidado':'convidados'}</small></div><span class="pill${a.total&&a.chegaram===a.total?' ok':''}">${a.chegaram} chegaram</span></button>`).join('')||'<p class="note">Nenhum almoço ainda. Toque em “+ Novo almoço”.</p>'}catch(e){$('lunches').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+$('lunches').onclick=e=>{const b=e.target.closest('.item');if(b)location.hash='almoco-'+b.dataset.id};
+$('newBtn').onclick=()=>{$('newBox').style.display='block';$('nData').valueAsDate=new Date();$('nCopy').checked=LIST.length>0;$('nCopy').parentElement.style.display=LIST.length?'block':'none'};
+$('nCancel').onclick=()=>$('newBox').style.display='none';
+$('nSave').onclick=async()=>{$('nErr').textContent='';try{let msg=DEF_MSG,link='';if($('nCopy').checked&&LIST[0]){const last=await api('GET','?id='+LIST[0].id);msg=last.msg||DEF_MSG;link=last.link||''}
+  const a=await api('POST','',{nome:$('nNome').value.trim(),data:$('nData').value,guests:[],msg,link});$('newBox').style.display='none';location.hash='almoco-'+a.id}catch(e){$('nErr').textContent=e.message}};
+
+async function openLunch(id){$('list').innerHTML='<p class="note">Carregando…</p>';try{L=await api('GET','?id='+encodeURIComponent(id));if(!L.msg)L.msg=DEF_MSG;
+  $('msg').value=L.msg;$('link').value=L.link;$('eNome').value=L.nome;$('eData').value=L.data;draw();$('sync').textContent='Sincronizado ✓';
+  poll=setInterval(()=>{if(document.visibilityState==='visible'&&$('sync').textContent!=='Salvando…')api('GET','?id='+L.id).then(d=>{L.guests=d.guests;draw()}).catch(()=>{})},15000)}
+  catch(e){$('list').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+function save(now){$('sync').textContent='Salvando…';clearTimeout(tm);const go=()=>api('POST','',L).then(()=>$('sync').textContent='Sincronizado ✓').catch(e=>$('sync').textContent='⚠ '+e.message);return now?go():(tm=setTimeout(go,400))}
+function wa(g){const txt=L.msg.replaceAll('{nome}',g.n.split(' ')[0]).replaceAll('{link}',L.link);return 'https://wa.me/'+g.t+'?text='+encodeURIComponent(txt)}
+function draw(){
+  $('hTitle').textContent=L.nome;const n=L.guests.filter(g=>g.a).length;
+  $('hSub').textContent=`${fmt(L.data)} · ${n} de ${L.guests.length} convidados chegaram`;$('hBar').hidden=false;
+  $('fill').style.width=(L.guests.length?n/L.guests.length*100:0)+'%';
+  const q=norm($('q').value);
+  const list=L.guests.map((g,i)=>({g,i})).filter(o=>norm(o.g.n+' '+o.g.d).includes(q)).sort((a,b)=>a.g.a-b.g.a||a.g.n.localeCompare(b.g.n));
+  $('list').innerHTML=list.map(({g,i})=>`<div class="g${g.a?' in':''}"><div><b>${esc(g.n)}</b><small>${esc(g.d)}</small></div>${g.a?`<button class="done" data-i="${i}">✓ Chegou · reenviar</button>`:`<button class="go" data-i="${i}">Chegou</button>`}</div>`).join('')||'<p class="note">Nenhum convidado. Use “Importar lista” ou “Adicionar convidado”.</p>';
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=L.guests[b.dataset.i];g.a=1;draw();save(true).finally(()=>{if(g.t)window.location.href=wa(g)})};
+$('q').oninput=draw;
+$('msg').oninput=e=>{L.msg=e.target.value;save()};
+$('link').oninput=e=>{L.link=e.target.value;save()};
+$('eNome').oninput=e=>{L.nome=e.target.value;draw();save()};
+$('eData').onchange=e=>{if(e.target.value){L.data=e.target.value;draw();save()}};
+$('add').onclick=()=>{const t=tel($('nt').value);if(!$('nn').value.trim())return;L.guests.push({n:$('nn').value.trim(),d:$('nd').value.trim(),t,a:0});$('nn').value=$('nd').value=$('nt').value='';save();draw()};
+$('imp').onclick=()=>{$('bl').value.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(p=>p[0]).forEach(p=>L.guests.push({n:p[0],d:p[1]||'',t:tel(p[2]||''),a:0}));$('bl').value='';save();draw()};
+$('reset').onclick=()=>{if(!window.confirm||confirm('Zerar todas as chegadas deste almoço?')){L.guests.forEach(g=>g.a=0);save();draw()}};
+$('del').onclick=async()=>{if(window.confirm&&!confirm('Apagar este almoço e a lista de convidados? Não dá para desfazer.'))return;try{await api('DELETE','?id='+L.id);location.hash='almocos'}catch(e){$('sync').textContent='⚠ '+e.message}};
+
+for(let i=0;i<30;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*3+'s';$('sparks').appendChild(s)}
+if(pw)enter();else show('vLogin');
+}
+</script>
+</body></html>
